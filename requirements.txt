@@ -1,0 +1,76 @@
+  import math
+  import time
+  import random
+  import sys
+
+  class Vehicle:
+      def __init__(self, id, x, y, vx, vy):
+          self.id = id
+          self.x = x
+          self.y = y
+          self.vx = vx
+          self.vy = vy
+
+      def update_position(self, dt=1):
+          self.x += self.vx * dt
+          self.y += self.vy * dt
+
+  def distance(v1, v2):
+      return math.sqrt((v1.x - v2.x)**2 + (v1.y - v2.y)**2)
+
+  def main():
+      # Initialize ego vehicle
+      ego = Vehicle(0, 0, 0, 20, 0)  # at origin, moving right
+
+      # Initialize other vehicles
+      vehicles = []
+      for i in range(1, 11):
+          # Random position between -1000 and 1000 in x and y
+          x = random.uniform(-1000, 1000)
+          y = random.uniform(-1000, 1000)
+          # Random velocity between -30 and 30 m/s in x and y
+          vx = random.uniform(-30, 30)
+          vy = random.uniform(-30, 30)
+          vehicles.append(Vehicle(i, x, y, vx, vy))
+
+      # Simulation loop for 60 seconds
+      for t in range(60):
+          # Update ego vehicle (if we want to change its velocity, we can, but for now it's constant)
+          ego.update_position()
+
+          # Update other vehicles
+          for v in vehicles:
+              v.update_position()
+
+          # Check for each vehicle
+          for v in vehicles:
+              dist = distance(ego, v)
+              dx = v.x - ego.x
+              dy = v.y - ego.y
+              relative_velocity = (v.vx - ego.vx, v.vy - ego.vy)
+              closing_speed = (relative_velocity[0]*dx + relative_velocity[1]*dy) / dist if dist != 0 else 0
+
+              # If distance less than 500m and closing speed is negative (approaching)
+              if dist < 500 and closing_speed < 0:
+                  # Alert
+                  print(f"ALERT: Vehicle {v.id} is {dist:.2f} m away and approaching at {abs(closing_speed):.2f} m/s")
+                  # Play beep sound
+                  if sys.platform == 'win32':
+                      import winsound
+                      winsound.Beep(1000, 500)  # frequency 1000 Hz, duration 500 ms
+                  else:
+                      # For Linux and Mac, we can use the system beep
+                      print('\a')  # This may not work in all environments
+
+              # If distance is less than 10m, then collision
+              if dist < 10:
+                  print(f"COLLISION with Vehicle {v.id}!")
+                  # Play a different beep or stop simulation?
+                  # We'll stop the simulation for this vehicle by removing it? or just continue?
+                  # Let's just print and continue.
+
+          # Wait for 1 second (simulation time step)
+          time.sleep(1)
+
+  if __name__ == "__main__":
+      main()

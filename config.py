@@ -1,0 +1,4 @@
+# Simulation settings
+WIDTH = 1000
+HEIGHT = 600
+FPS = 30
